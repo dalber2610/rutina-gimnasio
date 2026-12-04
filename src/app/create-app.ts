@@ -5,6 +5,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { createExerciseRepository } from '../exercises/exercise.repository.ts';
+import { createExerciseRouter } from '../exercises/exercise.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
 import { createTaskRepository } from '../tasks/task.repository.ts';
@@ -15,6 +17,10 @@ const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ZodError) {
     res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
+    return;
+  }
+  if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505') {
+    res.status(409).json({ error: 'Ya existe un registro con ese nombre' });
     return;
   }
   logger.error('Error no controlado', error);
@@ -36,8 +42,9 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad. Cuando agregues src/sales, aquí va /api/sales.
+  // Una línea por funcionalidad.
   app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
+  app.use('/api/exercises', createExerciseRouter(createExerciseRepository(pool)));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });
