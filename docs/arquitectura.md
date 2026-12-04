@@ -84,4 +84,18 @@ flowchart LR
   R -. usa .-> S[shared/<br/>structures · algorithms · logger]
 ```
 
-Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
+# Arquitectura · Rutina Gimnasio
+
+## Screaming Architecture
+
+El código fuente en `src/` se organiza por **funcionalidades del dominio** y no por capas técnicas (`controllers`, `models`, `services`). Al abrir `src/`, la estructura comunica de inmediato de qué trata el producto:
+
+```text
+src/
+├── app/          # Arranque del servidor, registro de rutas y punto de entrada
+├── shared/       # Utilidades transversales (conexión a PostgreSQL, helpers HTTP)
+├── exercises/    # Catálogo de ejercicios (modelo, SQL, rutas, cliente API y vista)
+├── routines/     # Plantillas de rutinas y su relación M:N con ejercicios
+├── workouts/     # Sesiones de entrenamiento en vivo, series e historial
+├── progress/     # Cálculo y visualización de métricas (volumen, peso máx., 1RM)
+└── timers/       # Temporizador de descanso basado en Date.now() y vibración
