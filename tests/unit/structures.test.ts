@@ -3,6 +3,7 @@
 // Criterio de H8.1: al menos 20 pruebas unitarias en verde al final del semestre.
 import { describe, expect, it } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.ts';
+import { Queue } from '../../src/shared/structures/queue.ts';
 
 describe('DoublyLinkedList (H3.1)', () => {
   it('append y prepend agregan al final y al inicio', () => {
@@ -47,8 +48,42 @@ describe('DoublyLinkedList (H3.1)', () => {
 });
 
 describe('Queue (H3.3)', () => {
-  it.todo('dequeue devuelve en el mismo orden en que entraron (FIFO)');
-  it.todo('dequeue es O(1) con 100.000 elementos');
+  it('dequeue devuelve en el mismo orden en que entraron (FIFO)', () => {
+    const queue = new Queue<string>();
+    expect(queue.isEmpty()).toBe(true);
+    expect(queue.dequeue()).toBeUndefined();
+
+    queue.enqueue('Press banca');
+    queue.enqueue('Sentadilla');
+    queue.enqueue('Peso muerto');
+
+    expect(queue.size).toBe(3);
+    expect(queue.peek()).toBe('Press banca');
+    expect(queue.dequeue()).toBe('Press banca');
+    expect(queue.dequeue()).toBe('Sentadilla');
+    expect(queue.dequeue()).toBe('Peso muerto');
+    expect(queue.isEmpty()).toBe(true);
+    expect(queue.dequeue()).toBeUndefined();
+  });
+
+  it('dequeue es O(1) con 100.000 elementos', () => {
+    const queue = new Queue<number>();
+    const total = 100_000;
+
+    for (let i = 0; i < total; i += 1) {
+      queue.enqueue(i);
+    }
+
+    const start = performance.now();
+    for (let i = 0; i < total; i += 1) {
+      if (queue.dequeue() !== i) {
+        throw new Error(`Se esperaba ${i}`);
+      }
+    }
+    const elapsedMs = performance.now() - start;
+    expect(queue.isEmpty()).toBe(true);
+    expect(elapsedMs).toBeLessThan(200);
+  });
 });
 
 describe('HashTable (H3.4)', () => {
