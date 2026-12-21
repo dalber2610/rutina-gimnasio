@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.ts';
 import { Queue } from '../../src/shared/structures/queue.ts';
+import { HashTable } from '../../src/shared/structures/hash-table.ts';
 
 describe('DoublyLinkedList (H3.1)', () => {
   it('append y prepend agregan al final y al inicio', () => {
@@ -87,8 +88,76 @@ describe('Queue (H3.3)', () => {
 });
 
 describe('HashTable (H3.4)', () => {
-  it.todo('set y get guardan y recuperan por clave');
-  it.todo('resuelve colisiones sin perder datos');
-  it.todo('crece (rehash) al superar el factor de carga');
-  it.todo('busca en tiempo constante promedio con 10.000 claves');
+  it('set y get guardan y recuperan por clave', () => {
+    const table = new HashTable<string>();
+
+    table.set('pecho', 'Press banca');
+    table.set('pierna', 'Sentadilla');
+
+    expect(table.size).toBe(2);
+    expect(table.get('pecho')).toBe('Press banca');
+    expect(table.has('pierna')).toBe(true);
+    expect(table.has('espalda')).toBe(false);
+
+    // Actualizar clave existente no aumenta size
+    table.set('pecho', 'Press inclinado');
+    expect(table.get('pecho')).toBe('Press inclinado');
+    expect(table.size).toBe(2);
+
+    // Eliminar clave
+    expect(table.delete('pierna')).toBe(true);
+    expect(table.delete('pierna')).toBe(false);
+    expect(table.get('pierna')).toBeUndefined();
+    expect(table.size).toBe(1);
+  });
+
+  it('resuelve colisiones sin perder datos', () => {
+    const table = new HashTable<number>(2);
+
+    table.set('a', 1);
+    table.set('b', 2);
+    table.set('c', 3);
+    table.set('d', 4);
+
+    expect(table.size).toBe(4);
+    expect(table.get('a')).toBe(1);
+    expect(table.get('b')).toBe(2);
+    expect(table.get('c')).toBe(3);
+    expect(table.get('d')).toBe(4);
+  });
+
+  it('crece (rehash) al superar el factor de carga', () => {
+    const table = new HashTable<number>(4);
+
+    table.set('k1', 10);
+    table.set('k2', 20);
+    table.set('k3', 30);
+    table.set('k4', 40); // 4 / 4 = 1.0 > 0.75 -> dispara rehash
+
+    expect(table.capacity).toBeGreaterThan(4);
+    expect(table.size).toBe(4);
+    expect(table.get('k1')).toBe(10);
+    expect(table.get('k2')).toBe(20);
+    expect(table.get('k3')).toBe(30);
+    expect(table.get('k4')).toBe(40);
+  });
+
+  it('busca en tiempo constante promedio con 10.000 claves', () => {
+    const table = new HashTable<number>();
+    const total = 10_000;
+
+    for (let i = 0; i < total; i += 1) {
+      table.set(`key-${i}`, i);
+    }
+
+    const start = performance.now();
+    for (let i = 0; i < total; i += 1) {
+      if (table.get(`key-${i}`) !== i) {
+        throw new Error(`Valor inesperado para key-${i}`);
+      }
+    }
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(100);
+  });
 });
