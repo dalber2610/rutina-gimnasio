@@ -1,33 +1,85 @@
-// Historia H3.4 · Tabla hash con manejo de colisiones. Escríbela a mano.
-// NO uses Map ni objetos como diccionario por dentro: el punto es construir la tuya.
-//
-// Pasos sugeridos:
-//   1. Un arreglo de "cubetas" (buckets) de tamaño fijo, por ejemplo 64.
-//   2. Una función hash que convierta la clave (texto) en un índice de ese arreglo.
-//   3. Colisiones por encadenamiento: cada cubeta guarda una lista de pares [clave, valor].
-//   4. Cuando el factor de carga (elementos / cubetas) pase de 0.75, duplica el arreglo
-//      y reubica todo (rehash).
-//
-// Criterio de aceptación: búsqueda en tiempo constante promedio con 10.000 registros.
+interface Entry<V> {
+  key: string;
+  value: V;
+}
+
+const MAX_LOAD_FACTOR = 0.75;
 
 export class HashTable<V> {
-  set(_key: string, _value: V): void {
-    throw new Error('Pendiente: H3.4');
-  }
+  #buckets: Array<Entry<V>[]>;
+  #size = 0;
 
-  get(_key: string): V | undefined {
-    throw new Error('Pendiente: H3.4');
-  }
-
-  has(_key: string): boolean {
-    throw new Error('Pendiente: H3.4');
-  }
-
-  delete(_key: string): boolean {
-    throw new Error('Pendiente: H3.4');
+  constructor(initialCapacity = 16) {
+    this.#buckets = Array.from({ length: initialCapacity }, () => []);
   }
 
   get size(): number {
-    throw new Error('Pendiente: H3.4');
+    return this.#size;
   }
-}
+
+  get capacity(): number {
+    return this.#buckets.length;
+  }
+
+  #hash(key: string): number {
+   let hash = 0;
+   for (let i = 0; i < key.length; i += 1) {
+      hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+    }
+  return hash % this.#buckets.length;
+  }
+
+  #rehash(): void {
+    const oldBuckets = this.#buckets;
+    this.#buckets = Array.from({ length: oldBuckets.length * 2 }, () => []);
+    this.#size = 0;
+
+    for (const bucket of oldBuckets) {
+      for (const entry of bucket) {
+        this.set(entry.key, entry.value);
+      }
+    }
+  }
+
+  set(key: string, value: V): void {
+    const bucket = this.#buckets[this.#hash(key)];
+    if (!bucket) return;
+
+    const existing = bucket.find((entry) => entry.key === key);
+    if (existing) {
+      existing.value = value;
+      return;
+    }
+
+    bucket.push({ key, value });
+    this.#size += 1;
+
+    if (this.#size / this.#buckets.length > MAX_LOAD_FACTOR) {
+      this.#rehash();
+    }
+  }
+
+
+  get(key: string): V | undefined {
+  const bucket = this.#buckets[this.#hash(key)];
+  return bucket?.find((entry) => entry.key === key)?.value;
+  }
+
+  has(key: string): boolean {
+  const bucket = this.#buckets[this.#hash(key)];
+  return bucket?.some((entry) => entry.key === key) ?? false;
+  }
+
+  delete(key: string): boolean {
+    const bucket = this.#buckets[this.#hash(key)];
+    if (!bucket) return false;
+
+    const index = bucket.findIndex((entry) => entry.key === key);
+    if (index === -1) return false;
+
+    bucket.splice(index, 1);
+    this.#size -= 1;
+    return true;
+  }
+
+  }
